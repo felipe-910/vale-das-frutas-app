@@ -8,6 +8,8 @@ const pagina = (caminho: string) => fileURLToPath(new URL(caminho, import.meta.u
 // Eles abrem dentro de um <iframe> na tela de histórias, então o CSS de um jogo nunca mistura com o do app.
 export default defineConfig({
   plugins: [react()],
+  // em desenvolvimento, as chamadas /api vão para o servidor local (npm run dev:api)
+  server: { proxy: { '/api': 'http://localhost:3001' } },
   build: {
     rollupOptions: {
       input: {

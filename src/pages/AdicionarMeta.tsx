@@ -10,7 +10,6 @@ import { CORES_META } from '../lib/cores';
 import { lerMetaEdicaoId, lerMetaSugerida, limparMetaEdicaoId, limparMetaSugerida } from '../lib/sessao';
 import { useFilhoAtivo } from '../lib/useFilhoAtivo';
 import { usePagina } from '../lib/usePagina';
-import { useTutorialDaTela } from '../context/TutorialContext';
 import { addMeta, calcularXpMeta, editarMeta, obterMeta, refeicoesDaMeta } from '../services/metas';
 import { codigoDoErro, mensagemDoErro } from '../services/erros';
 import { TIPOS_REFEICAO } from '../types';
@@ -89,7 +88,6 @@ export default function AdicionarMeta() {
   // a sugestão só preenche o formulário uma vez
   useEffect(() => { if (sugerida) limparMetaSugerida(); }, [sugerida]);
 
-  useTutorialDaTela('adicionar-meta'); // na primeira vez, a Alice explica esta tela
   if (!filho) return <Navigate to="/home" replace />;
 
   const diasNumero = parseInt(dias, 10);

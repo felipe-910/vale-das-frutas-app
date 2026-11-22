@@ -5,10 +5,10 @@ import { useFilhoAtivo } from '../lib/useFilhoAtivo';
 import { usePagina } from '../lib/usePagina';
 
 const ITENS = [
-  { rota: '/painel', icone: 'mdi:view-dashboard', rotulo: 'Painel de acompanhamento' },
-  { rota: '/lista-refeicoes', icone: 'mdi:silverware-fork-knife', rotulo: 'Registrar refeições' },
-  { rota: '/metas', icone: 'mdi:trophy', rotulo: 'Metas' },
-  { rota: '/configuracoes', icone: 'mdi:cog', rotulo: 'Configurações' }
+  { rota: '/painel', icone: 'mdi:view-dashboard', rotulo: 'Painel de acompanhamento', texto: 'Gráficos das refeições, minijogos e metas' },
+  { rota: '/lista-refeicoes', icone: 'mdi:silverware-fork-knife', rotulo: 'Registrar refeições', texto: 'Anote o que comeu em cada refeição' },
+  { rota: '/metas', icone: 'mdi:trophy', rotulo: 'Metas', texto: 'Crie metas e acompanhe o progresso' },
+  { rota: '/configuracoes', icone: 'mdi:cog', rotulo: 'Configurações', texto: 'Nome, foto, cor do cartão e mais' }
 ];
 
 export default function Crianca() {
@@ -26,15 +26,18 @@ export default function Crianca() {
         </svg>
       </button>
 
-      <div className="child-body">
+      <div className="child-body crianca-pagina">
         <PerfilMini filho={filho} mostrarIdade mostrarNivel />
 
         <div className="menu-list">
           {ITENS.map((item) => (
             <button key={item.rota} className="menu-btn" type="button" data-tutorial={item.rota.slice(1)} onClick={() => navigate(item.rota)}>
-              <span className="menu-icon"><Icone nome={item.icone} cor="9bc7a0" /></span>
-              <span className="label">{item.rotulo}</span>
-              <span className="chevron">&#8250;</span>
+              <span className="menu-icon"><Icone nome={item.icone} cor="6fa981" /></span>
+              <span className="label">
+                {item.rotulo}
+                <span className="menu-texto">{item.texto}</span>
+              </span>
+              <span className="chevron" aria-hidden="true">&#8250;</span>
             </button>
           ))}
         </div>

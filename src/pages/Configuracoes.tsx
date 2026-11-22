@@ -11,7 +11,6 @@ import { calcularIdade, formatarIdade, paraISO } from '../lib/idade';
 import { limparFilhoAtivo } from '../lib/sessao';
 import { useFilhoAtivo } from '../lib/useFilhoAtivo';
 import { usePagina } from '../lib/usePagina';
-import { useTutorialDaTela } from '../context/TutorialContext';
 import { deleteFilho, updateFilho } from '../services/filhos';
 
 const AVATARES = ['1', '2'];
@@ -29,7 +28,6 @@ export default function Configuracoes() {
   const [avatar, setAvatar] = useState('');
   const [salvando, setSalvando] = useState(false);
 
-  useTutorialDaTela('configuracoes', !editando); // na primeira vez, a Alice explica esta tela
   if (!filho) return <Navigate to="/home" replace />;
 
   async function escolherCor(cor: string) {
@@ -156,11 +154,11 @@ export default function Configuracoes() {
 
             <div className="settings-list">
               <button className="settings-btn" type="button" onClick={abrirEdicao}>
-                <span className="settings-icon"><Icone nome="mdi:account-edit" cor="000000" tamanho={18} /></span>
+                <span className="settings-icon"><Icone nome="mdi:account-edit" cor="6fa981" tamanho={22} /></span>
                 Editar informações
               </button>
               <button className="settings-btn danger" type="button" onClick={excluir}>
-                <span className="settings-icon"><Icone nome="mdi:delete" cor="000000" tamanho={18} /></span>
+                <span className="settings-icon"><Icone nome="mdi:delete" cor="d9534f" tamanho={22} /></span>
                 Excluir conta
               </button>
             </div>

@@ -7,7 +7,6 @@ import { inicioDoPeriodo, partidasDoPeriodo, resumirMetas, resumirPartidas, resu
 import type { DiasPainel } from '../lib/painel';
 import { useFilhoAtivo } from '../lib/useFilhoAtivo';
 import { usePagina } from '../lib/usePagina';
-import { useTutorialDaTela } from '../context/TutorialContext';
 import { codigoDoErro } from '../services/erros';
 import { listarMetas, sincronizarMetas } from '../services/metas';
 import { listarPartidas } from '../services/partidas';
@@ -70,7 +69,6 @@ export default function Painel() {
   const partidasNoPeriodo = useMemo(() => (partidas ? partidasDoPeriodo(partidas, dias) : []), [partidas, dias]);
   const resumoMetas = useMemo(() => (metas ? resumirMetas(metas) : null), [metas]);
 
-  useTutorialDaTela('painel', refeicoes !== null || partidas !== null || metas !== null || Object.keys(erros).length > 0); // na primeira vez, a Alice explica esta tela
   if (!filho) return <Navigate to="/home" replace />;
 
   let conteudo = null;

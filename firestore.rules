@@ -1,25 +1,37 @@
 rules_version = '2';
 
+// XP, partidas e o "XP já concedido" das metas só mudam pelo SERVIDOR (backend Node em /api, com o
+// Firebase Admin SDK, que não passa por estas regras). Assim ninguém aumenta o XP pelo navegador.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     // ---------- Pequenos (filhos) cadastrados por cada responsável ----------
     match /filhos/{filhoId} {
-      allow read, update, delete: if request.auth != null
+      allow read, delete: if request.auth != null
         && request.auth.uid == resource.data.responsavelId;
+      // o app edita nome, foto, cor etc., mas nunca o XP (quem soma o XP é o servidor)
+      allow update: if request.auth != null
+        && request.auth.uid == resource.data.responsavelId
+        && request.resource.data.responsavelId == resource.data.responsavelId
+        && request.resource.data.get('xp', 0) == resource.data.get('xp', 0);
+      // pequeno novo começa sem XP
       allow create: if request.auth != null
-        && request.auth.uid == request.resource.data.responsavelId;
+        && request.auth.uid == request.resource.data.responsavelId
+        && request.resource.data.get('xp', 0) == 0;
     }
 
     // ---------- Metas de cada pequeno ----------
     match /metas/{metaId} {
       allow read: if request.auth != null
         && request.auth.uid == resource.data.responsavelId;
+      // "xpConcedido" (o XP da meta que já foi somado ao XP da criança) só o servidor mexe
       allow create: if request.auth != null
-        && request.auth.uid == request.resource.data.responsavelId;
+        && request.auth.uid == request.resource.data.responsavelId
+        && !('xpConcedido' in request.resource.data);
       allow update: if request.auth != null
         && request.auth.uid == resource.data.responsavelId
-        && request.resource.data.responsavelId == resource.data.responsavelId;
+        && request.resource.data.responsavelId == resource.data.responsavelId
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['xpConcedido']);
       allow delete: if request.auth != null
         && request.auth.uid == resource.data.responsavelId;
     }
@@ -41,10 +53,8 @@ service cloud.firestore {
     match /partidas/{partidaId} {
       allow read: if request.auth != null
         && request.auth.uid == resource.data.responsavelId;
-      allow create: if request.auth != null
-        && request.auth.uid == request.resource.data.responsavelId;
-      // o histórico não é editado nem apagado pelo app
-      allow update, delete: if false;
+      // partidas (e o XP delas) são gravadas só pelo servidor: POST /api/partidas
+      allow create, update, delete: if false;
     }
 
     // ---------- Notificações (ex: registro de login com data/horário) ----------

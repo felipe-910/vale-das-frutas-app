@@ -4,10 +4,9 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSenha } from '../context/SenhaContext';
 import { useToast } from '../context/ToastContext';
-import { calcularNivel, xpDoJogo } from '../lib/nivel';
+import { calcularNivel } from '../lib/nivel';
 import { usePagina } from '../lib/usePagina';
 import { lerModoCrianca, sairModoCrianca } from '../services/modoCrianca';
-import { ganharXp } from '../services/xp';
 import { NOMES_JOGOS, registrarPartida } from '../services/partidas';
 import type { DetalhesPartida, IdNarrador } from '../types';
 import { Arbusto, Colinas, Nuvem, Sol } from '../components/CenarioHistorias';
@@ -117,25 +116,17 @@ export default function Historias() {
       if (msg.tipo === 'sair') {
         setJogoAberto(null);
       } else if (msg.tipo === 'fim' && filhoId) {
-        const ganho = xpDoJogo(Number(msg.estrelas));
         const jogo = JOGOS.find((j) => j.id === msg.jogo)?.id;
-        // guarda a partida (aparece no Painel > Minijogos) (jogo, data, hora e como a criança se saiu)
-        if (jogo) {
-          registrarPartida({ filhoId, jogo, estrelas: Number(msg.estrelas), resumo: String(msg.resumo || ''), xp: ganho, narrador: msg.narrador, detalhes: msg.detalhes })
-            .catch((err) => {
-              console.error('Falha ao salvar a partida:', err);
-              // espera o aviso de XP sair da tela para este não ser coberto
-              setTimeout(() => mostrarToast('Esta partida não foi salva no painel.', 3500), 3400);
-            });
-        }
-        ganharXp(filhoId, ganho)
-          .then(({ xpAntes, xpDepois }) => {
+        if (!jogo) return;
+        // o servidor guarda a partida (aparece no Painel > Minijogos) e soma o XP, calculado pelas estrelas
+        registrarPartida({ filhoId, jogo, estrelas: Number(msg.estrelas), resumo: String(msg.resumo || ''), narrador: msg.narrador, detalhes: msg.detalhes })
+          .then(({ xp, xpAntes, xpDepois }) => {
             const subiu = calcularNivel(xpDepois).nivel > calcularNivel(xpAntes).nivel;
-            mostrarToast(subiu ? `+${ganho} XP! Você chegou ao nível ${calcularNivel(xpDepois).nivel}!` : `+${ganho} XP!`, 3200);
+            mostrarToast(subiu ? `+${xp} XP! Você chegou ao nível ${calcularNivel(xpDepois).nivel}!` : `+${xp} XP!`, 3200);
           })
           .catch((err) => {
-            console.error('Falha ao salvar o XP:', err);
-            mostrarToast('Não foi possível salvar o XP agora.');
+            console.error('Falha ao salvar a partida:', err);
+            mostrarToast('Não foi possível salvar a partida e o XP agora.');
           });
       }
     };

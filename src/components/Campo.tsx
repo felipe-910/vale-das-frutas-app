@@ -1,4 +1,5 @@
 import type { HTMLInputTypeAttribute } from 'react';
+import InputSenha from './InputSenha';
 
 interface Props {
   id: string;
@@ -18,16 +19,28 @@ export default function Campo({ id, label, valor, aoMudar, tipo = 'text', placeh
   return (
     <div className={`field${comErro ? ' has-error' : ''}`}>
       <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        name={id}
-        type={tipo}
-        placeholder={placeholder}
-        value={valor}
-        onChange={(e) => aoMudar(e.target.value)}
-        autoComplete={autoComplete}
-        disabled={desabilitado}
-      />
+      {tipo === 'password' ? (
+        <InputSenha
+          id={id}
+          name={id}
+          placeholder={placeholder}
+          value={valor}
+          onChange={(e) => aoMudar(e.target.value)}
+          autoComplete={autoComplete}
+          disabled={desabilitado}
+        />
+      ) : (
+        <input
+          id={id}
+          name={id}
+          type={tipo}
+          placeholder={placeholder}
+          value={valor}
+          onChange={(e) => aoMudar(e.target.value)}
+          autoComplete={autoComplete}
+          disabled={desabilitado}
+        />
+      )}
       {mensagemErro && <span className="error">{mensagemErro}</span>}
     </div>
   );

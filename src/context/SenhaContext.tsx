@@ -1,6 +1,7 @@
 // Janelinhas de senha da área dos pais: voltar da área da criança, criar senha (quem entrou com o Google)
 // e alterar senha. Todas devolvem uma Promise: true se deu certo, false se a pessoa cancelou.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import InputSenha from '../components/InputSenha';
 import type { FormEvent, ReactNode } from 'react';
 import { auth } from '../firebase';
 import { temSenha, verificarSenha, definirSenha, alterarSenha, resetPassword, traduzErro } from '../services/auth';
@@ -116,9 +117,8 @@ function JanelaSenha({ config, aoFechar }: { config: ConfigModal; aoFechar: (ok:
         {campos.map((c, i) => (
           <div className="field" key={c.id}>
             <label htmlFor={`senha_${c.id}`}>{c.label}</label>
-            <input
+            <InputSenha
               ref={i === 0 ? primeiro : undefined}
-              type="password"
               id={`senha_${c.id}`}
               placeholder={c.placeholder || ''}
               autoComplete={c.auto || 'current-password'}

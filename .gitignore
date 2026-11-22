@@ -2,3 +2,11 @@ node_modules
 dist
 .env
 .DS_Store
+.env.local
+.vercel
+
+.vercel
+.env*
+
+# APK do app Android (fica na Vercel, não no git: é grande)
+public/vale-das-frutas.apk

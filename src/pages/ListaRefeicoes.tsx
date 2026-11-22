@@ -9,7 +9,6 @@ import { paraISO } from '../lib/idade';
 import { guardarRefeicaoEmEdicao, limparRefeicaoEmEdicao } from '../lib/sessao';
 import { useFilhoAtivo } from '../lib/useFilhoAtivo';
 import { usePagina } from '../lib/usePagina';
-import { useTutorialDaTela } from '../context/TutorialContext';
 import { sincronizarMetas, mensagemPerdas } from '../services/metas';
 import { deleteRefeicao, listarRefeicoes } from '../services/refeicoes';
 import type { CursorRefeicoes } from '../services/refeicoes';
@@ -86,7 +85,6 @@ export default function ListaRefeicoes() {
     void carregar(filtro, periodo, true);
   }, [filtro, periodo, carregar]);
 
-  useTutorialDaTela('lista-refeicoes', carregouUmaVez); // na primeira vez, a Alice explica esta tela
   if (!filho) return <Navigate to="/home" replace />;
 
   function escolherPeriodo(novo: PeriodoRefeicoes | null) {

@@ -3,7 +3,11 @@ interface Props {
   aoClicar: () => void;
 }
 
+// Dentro do app Android (Expo/WebView) o login é feito pelo Google do próprio celular (login nativo).
+// O app avisa se esse login está configurado (window.__VALE_APP_GOOGLE__); se não estiver, o botão some.
 export default function GoogleBotao({ rotulo, aoClicar }: Props) {
+  const w = window as { __VALE_APP__?: boolean; __VALE_APP_GOOGLE__?: boolean };
+  if (w.__VALE_APP__ && !w.__VALE_APP_GOOGLE__) return null;
   return (
     <button className="google-btn" aria-label={rotulo} type="button" onClick={aoClicar}>
       <svg width="18" height="18" viewBox="0 0 48 48">

@@ -1,14 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Arbusto, Colinas, Nuvem, Sol } from '../components/CenarioHistorias';
+import CartaoPequeno from '../components/CartaoPequeno';
 import Icone from '../components/Icone';
 import { useAuth } from '../context/AuthContext';
 import { useSenha } from '../context/SenhaContext';
 import { useToast } from '../context/ToastContext';
 import { useTutorial } from '../context/TutorialContext';
-import { CORES_CARD_HOME, corDaBorda } from '../lib/cores';
-import { textoIdade } from '../lib/idade';
+import { CORES_CARD_HOME } from '../lib/cores';
 import { guardarFilhoAtivo, lerPerfilLocal } from '../lib/sessao';
 import { usePagina } from '../lib/usePagina';
 import { logoutUser, temSenha, usuarioAtual } from '../services/auth';
@@ -23,7 +21,7 @@ function paraFilhoAtivo(filho: Filho, cor: string): FilhoAtivo {
 }
 
 export default function Home() {
-  usePagina('Vale das Frutas', 'home-page', '#8fe3e0');
+  usePagina('Vale das Frutas', 'home-page', '#6fa981');
   const { user } = useAuth();
   const navigate = useNavigate();
   const mostrarToast = useToast();
@@ -37,33 +35,6 @@ export default function Home() {
   const [menuAberto, setMenuAberto] = useState(false);
 
   const nomeResponsavel = user?.displayName || 'Responsável';
-  // no topo vai só o primeiro nome, como na tela de histórias ("Olá, Felipe!")
-  const primeiroNome = nomeResponsavel.trim().split(/\s+/)[0] || 'Responsável';
-
-  // Nomes grandes diminuem a letra para o "Olá, nome!" nunca passar do espaço entre o menu e o sininho
-  const topo = useRef<HTMLElement>(null);
-  const titulo = useRef<HTMLHeadingElement>(null);
-  const tituloTexto = useRef<HTMLSpanElement>(null);
-  const ajustarTitulo = useCallback(() => {
-    const t = topo.current;
-    const h = titulo.current;
-    const texto = tituloTexto.current;
-    if (!t || !h || !texto) return;
-    const largura = t.clientWidth;
-    let tamanho = Math.min(56, Math.max(28, largura * 0.095));
-    const disponivel = Math.min(largura - 2 * Math.max(70, largura * 0.17), 620);
-    h.style.fontSize = `${tamanho}px`;
-    while (texto.offsetWidth > disponivel && tamanho > 16) {
-      tamanho -= 1;
-      h.style.fontSize = `${tamanho}px`;
-    }
-  }, []);
-  useLayoutEffect(() => {
-    ajustarTitulo();
-    window.addEventListener('resize', ajustarTitulo);
-    if (document.fonts && document.fonts.ready) void document.fonts.ready.then(ajustarTitulo);
-    return () => window.removeEventListener('resize', ajustarTitulo);
-  }, [ajustarTitulo, primeiroNome]);
   const fotoSalva = user ? lerPerfilLocal(user.uid, 'foto') : null;
   const fotoConta = fotoSalva || user?.photoURL || null;
 
@@ -147,28 +118,20 @@ export default function Home() {
 
   return (
     <>
-      {/* topo no mesmo estilo da tela de histórias: céu, sol, nuvens, colinas com cachoeira e arbustos */}
-      <header className="hist-topo home-topo" ref={topo}>
-        <div className="hist-deco hist-nuvem hist-nuvem--a"><Nuvem /></div>
-        <div className="hist-deco hist-nuvem hist-nuvem--b"><Nuvem /></div>
-        <div className="hist-deco hist-sol"><Sol /></div>
-        <div className="hist-deco hist-colinas"><Colinas /></div>
-        <div className="hist-deco hist-arbusto hist-arbusto--e"><Arbusto /></div>
-        <div className="hist-deco hist-arbusto hist-arbusto--d"><Arbusto /></div>
-
-        <div className="hist-textos home-textos">
-          {/* "Olá, nome!" com a mesma fonte e o mesmo verde dos títulos das outras telas (Metas, Notificações) */}
-          <h1 className="home-ola" ref={titulo}>
-            <span className="sticker-line on-green home-ola-texto" ref={tituloTexto}>Olá, <span>{primeiroNome}</span>!</span>
-          </h1>
-          <p className="hist-sub">Que bom ter você aqui!</p>
-        </div>
-
-        <button className="hist-menu-btn" aria-label="Menu" type="button" data-tutorial="menu" onClick={() => setMenuAberto(true)}>
-          <span /><span /><span />
+      <header className="app-header">
+        <button className="icon-btn" aria-label="Menu" type="button" data-tutorial="menu" onClick={() => setMenuAberto(true)}>
+          <svg width="26" height="20" viewBox="0 0 26 20" fill="none">
+            <rect width="26" height="3" rx="1.5" fill="#fff" />
+            <rect y="8.5" width="26" height="3" rx="1.5" fill="#fff" />
+            <rect y="17" width="26" height="3" rx="1.5" fill="#fff" />
+          </svg>
         </button>
-        <button className="hist-menu-btn home-sino-btn" aria-label="Notificações" type="button" data-tutorial="sininho" onClick={() => navigate('/notificacoes')}>
-          <svg width="22" height="24" viewBox="0 0 22 24" fill="none" aria-hidden="true">
+        <div className="header-text">
+          <h1 className="sticker-heading"><span className="sticker-line on-green">Olá, <span>{nomeResponsavel}</span>!</span></h1>
+          <p className="subgreeting">Que bom ter você aqui!</p>
+        </div>
+        <button className="icon-btn" aria-label="Notificações" type="button" data-tutorial="sininho" onClick={() => navigate('/notificacoes')}>
+          <svg width="22" height="24" viewBox="0 0 22 24" fill="none">
             <path d="M11 24c1.66 0 3-1.34 3-3H8c0 1.66 1.34 3 3 3zm8-7V10c0-4.07-2.13-7.44-6-8.33V1a2 2 0 10-4 0v.67C5.13 2.56 3 5.92 3 10v7l-2 2v1h20v-1l-2-2z" fill="#fff" />
           </svg>
           {naoLidas > 0 && <span className="bell-badge">{naoLidas > 9 ? '9+' : naoLidas}</span>}
@@ -226,30 +189,21 @@ export default function Home() {
         </div>
       )}
 
-      <main className="home-corpo">
-        <h2 className="home-pill"><span className="sticker-line on-green">Seus pequenos</span></h2>
-        <div className="home-card">
+      <main className="home-card">
+        <div className="hang-tag"><span>Seus pequenos</span></div>
 
         <div className="kids-list">
           {filhos.map((filho, i) => {
             const cor = filho.cor || CORES_CARD_HOME[i % CORES_CARD_HOME.length]; // cor escolhida em Configurações, se houver
             return (
-              <div className="kid-card" key={filho.id} data-tutorial={i === 0 ? 'cartao' : undefined} style={{ background: cor, '--kid-borda': corDaBorda(cor) } as CSSProperties}>
-                <div className="kid-top">
-                  <div className="kid-avatar" style={filho.avatar ? { backgroundImage: `url('/sprite/avatar${filho.avatar}.jpg')` } : undefined} />
-                  <div className="kid-info">
-                    <span className="kid-name">{filho.nome}</span>
-                    <span className="kid-age">{textoIdade(filho)}</span>
-                  </div>
-                  <button className="kid-chevron" type="button" aria-label="Abrir a área da criança" data-tutorial={i === 0 ? 'area-crianca' : undefined} onClick={() => abrirAreaDaCrianca(filho, cor)}>&#8250;</button>
-                </div>
-                <button className="kid-enter-btn" type="button" data-tutorial={i === 0 ? 'acessar-perfil' : undefined} onClick={() => entrar(filho, cor)}>
-                  Acessar perfil
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </button>
-              </div>
+              <CartaoPequeno
+                key={filho.id}
+                filho={filho}
+                cor={cor}
+                primeiro={i === 0}
+                aoBrincar={() => abrirAreaDaCrianca(filho, cor)}
+                aoEntrar={() => entrar(filho, cor)}
+              />
             );
           })}
         </div>
@@ -262,7 +216,6 @@ export default function Home() {
           </span>
           Adicionar criança
         </button>
-        </div>
       </main>
     </>
   );

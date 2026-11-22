@@ -16,12 +16,12 @@ import { listarRefeicoesDesde } from './refeicoes';
 import { criarNotificacao, sufixoRevisao } from './notificacoes';
 import { paraMillis } from '../lib/tempo';
 import { calcularProgressoMeta, corteDaMeta, normalizar, refeicoesDaMeta, xpTotalDaMeta } from './progressoMeta';
-import { sincronizarXpDaMeta } from './xp';
+import { chamarApi } from './api';
+import { atualizarFilhoAtivo } from './xp';
 
 // continuam disponíveis por aqui, como antes
 export { calcularProgressoMeta, corteDaMeta, refeicoesDaMeta, xpTotalDaMeta };
 import type {
-  Filho,
   GanhoMeta,
   Meta,
   PerdaMeta,
@@ -156,100 +156,42 @@ export function mensagemPerdas(perdas: PerdaMeta[] = []): string {
   return `${perdas.length} metas perderam progresso${reabertas ? ` (${reabertas} voltou para "Atuais")` : ''}. Veja os detalhes nas notificações.`;
 }
 
-// Sincroniza as metas de TODOS os pequenos do responsável logado.
+// Sincroniza as metas de TODOS os pequenos do responsável logado (no servidor).
 // Usada antes de checar prazos, para não avisar "prazo acabou" com dados de progresso desatualizados.
 export async function sincronizarTodasAsMetas(): Promise<void> {
-  const user = auth.currentUser;
-  if (!user) return;
+  if (!auth.currentUser) return;
   try {
-    const snap = await getDocs(query(collection(db, 'filhos'), where('responsavelId', '==', user.uid)));
-    for (const d of snap.docs) {
-      await sincronizarMetas(d.id, (d.data() as Filho).nome);
-    }
+    const r = await chamarApi<RespostaSync>('/api/metas-sincronizar');
+    atualizarXpDoAtivo(r.xpPorFilho);
   } catch (err) {
     console.error('Falha ao sincronizar as metas:', err);
   }
 }
 
-// Recalcula as metas de refeição/alimento de um pequeno, salva o que mudou e devolve:
-//   metas  - a lista atualizada
-//   ganhos - metas que ganharam XP agora
-//   perdas - metas que perderam progresso (refeição apagada ou editada) e/ou voltaram a ficar abertas.
-//            Cada perda também gera uma notificação, para o responsável não ser pego de surpresa.
-//   xpGeral - quanto o XP GERAL da criança mudou por metas concluídas (ou reabertas) agora
-export async function sincronizarMetas(filhoId: string, filhoNome?: string): Promise<ResultadoSincronizacao> {
-  const metas = await listarMetas(filhoId);
-  const ganhos: GanhoMeta[] = [];
-  const perdas: PerdaMeta[] = [];
-  let xpGeral = 0;
-  const automaticas = metas.filter(ehAutomatica);
-  if (!automaticas.length) return { metas, ganhos, perdas, xpGeral };
-
-  // só as refeições a partir do começo da meta mais antiga interessam
-  const desde = new Date(Math.min(...automaticas.map((m) => corteDaMeta(m).getTime())));
-  const refeicoes = await listarRefeicoesDesde(filhoId, desde);
-
-  for (const meta of automaticas) {
-    const novo = calcularProgressoMeta(meta, refeicoes);
-    const diasAntes = meta.diasCumpridos || 0;
-    const xpAntes = meta.xpAtual || 0;
-    if (novo.diasCumpridos === diasAntes && novo.xpAtual === xpAntes && novo.concluida === !!meta.concluida) {
-      xpGeral += await ajustarXpGeral(meta); // metas concluídas antes desse recurso também entram no XP geral
-      continue;
-    }
-
-    const reaberta = !!meta.concluida && !novo.concluida;
-    const regrediu = novo.diasCumpridos < diasAntes || reaberta;
-    const atualizacao = { ...novo, ...(regrediu ? { revisoes: (meta.revisoes || 0) + 1 } : {}) };
-    await updateMeta(meta.id, atualizacao);
-    const depois: Meta = { ...meta, ...atualizacao };
-
-    if (regrediu) {
-      perdas.push({ titulo: meta.titulo, diasAntes, diasDepois: novo.diasCumpridos, total: meta.dias || 0, reaberta });
-      await criarNotificacao({
-        tipo: 'meta_progresso_revertido',
-        titulo: 'Progresso da meta diminuiu',
-        mensagem: `A meta "${meta.titulo}" de ${filhoNome || 'seu pequeno'} passou de ${diasAntes} para ${novo.diasCumpridos} de ${meta.dias} dias, porque uma refeição foi apagada ou alterada.${reaberta ? ' Ela voltou para "Atuais".' : ''}`,
-        filhoId,
-        metaId: meta.id
-      }, `${meta.id}_revertido${sufixoRevisao(depois)}`);
-    } else if (novo.diasCumpridos > diasAntes) {
-      if (novo.concluida && !meta.concluida) {
-        await avisarMetaAtingida(depois, filhoNome);
-      } else {
-        await criarNotificacao({
-          tipo: 'meta_dia_cumprido',
-          titulo: 'Mais um dia cumprido!',
-          mensagem: `${filhoNome || 'Seu pequeno'} cumpriu ${novo.diasCumpridos} de ${meta.dias} dias da meta "${meta.titulo}" (+${novo.xpAtual - xpAntes} XP).`,
-          filhoId,
-          metaId: meta.id
-        }, `${meta.id}_dia_${novo.diasCumpridos}${sufixoRevisao(depois)}`);
-      }
-    }
-    if (novo.xpAtual > xpAntes) {
-      ganhos.push({ titulo: meta.titulo, xp: novo.xpAtual - xpAntes, concluida: novo.concluida && !meta.concluida });
-    }
-    Object.assign(meta, atualizacao);
-    xpGeral += await ajustarXpGeral(meta);
-  }
-  return { metas, ganhos, perdas, xpGeral };
+interface RespostaSync {
+  ganhos: GanhoMeta[];
+  perdas: PerdaMeta[];
+  xpGeral: number;
+  xpPorFilho: Record<string, number>;
 }
 
-// Meta concluída soma o XP dela ao XP geral da criança; meta reaberta devolve esse XP.
-// Só mexe no Firestore quando há diferença (o `xpConcedido` da meta diz o que já foi somado).
-// Se falhar, não atrapalha o resto: da próxima sincronização ele tenta de novo.
-async function ajustarXpGeral(meta: Meta): Promise<number> {
-  const desejado = meta.concluida ? xpTotalDaMeta(meta) : 0;
-  const concedido = typeof meta.xpConcedido === 'number' ? meta.xpConcedido : 0;
-  if (desejado === concedido) return 0;
-  try {
-    const ajuste = await sincronizarXpDaMeta(meta.id);
-    if (ajuste) meta.xpConcedido = desejado;
-    return ajuste ? ajuste.delta : 0;
-  } catch (err) {
-    console.error('Falha ao somar o XP da meta ao XP geral:', err);
-    return 0;
-  }
+// o XP do pequeno aberto (guardado no navegador) acompanha o que o servidor calculou
+function atualizarXpDoAtivo(xpPorFilho: Record<string, number> = {}): void {
+  Object.entries(xpPorFilho).forEach(([filhoId, xp]) => atualizarFilhoAtivo(filhoId, xp));
+}
+
+// Recalcula as metas automáticas de um pequeno NO SERVIDOR (backend Node) e devolve:
+//   metas  - a lista atualizada (lida de novo do Firestore)
+//   ganhos - metas que ganharam XP agora
+//   perdas - metas que perderam progresso (refeição apagada ou editada) e/ou voltaram a ficar abertas.
+//            Cada perda também gera uma notificação (criada pelo servidor).
+//   xpGeral - quanto o XP GERAL da criança mudou por metas concluídas (ou reabertas) agora
+// O servidor é quem soma o XP: o navegador não consegue mais mexer nesses números.
+export async function sincronizarMetas(filhoId: string, _filhoNome?: string): Promise<ResultadoSincronizacao> {
+  const r = await chamarApi<RespostaSync>('/api/metas-sincronizar', { filhoId });
+  atualizarXpDoAtivo(r.xpPorFilho);
+  const metas = await listarMetas(filhoId);
+  return { metas, ganhos: r.ganhos, perdas: r.perdas, xpGeral: r.xpGeral };
 }
 
 export interface CamposEdicaoMeta {
@@ -296,20 +238,14 @@ export async function editarMeta(meta: Meta, campos: CamposEdicaoMeta, filhoNome
   await updateDoc(doc(db, COLECAO, meta.id), dados);
   const atualizada = { ...meta, ...dados } as Meta;
   if (novo && novo.concluida && !meta.concluida) await avisarMetaAtingida(atualizada, filhoNome);
-  if (ehAutomatica(atualizada)) await ajustarXpGeral(atualizada); // mudar dias/refeições muda o XP da meta concluída
+  // mudar dias/refeições muda o XP da meta concluída: o servidor acerta o XP geral
+  if (ehAutomatica(atualizada)) await sincronizarMetas(meta.filhoId).catch((err) => console.error('Falha ao acertar o XP da meta:', err));
   return atualizada;
 }
 
 // UPDATE - reabre uma meta automática já concluída, recomeçando a contagem a partir de agora
 // (0 dias cumpridos). Sem isso ela seria concluída de novo na hora, pelas refeições antigas.
 export async function reabrirMetaAutomatica(meta: Meta): Promise<void> {
-  await updateMeta(meta.id, {
-    concluida: false,
-    diasCumpridos: 0,
-    xpAtual: 0,
-    inicioEm: serverTimestamp(),
-    revisoes: (meta.revisoes || 0) + 1,
-    // o XP geral que a criança já ganhou com essa meta fica com ela; a próxima conclusão soma de novo
-    xpConcedido: 0
-  });
+  // feito pelo servidor: zera o "XP já concedido" da meta, que o navegador não pode alterar
+  await chamarApi('/api/metas-reabrir', { metaId: meta.id });
 }

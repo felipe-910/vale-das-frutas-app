@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Vale das Frutas",
+    "slug": "vale-das-frutas",
+    "version": "1.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FBF3E7"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.petalplay.valedasfrutas"
+    },
+    "android": {
+      "package": "com.petalplay.valedasfrutas",
+      "versionCode": 2,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#6fa981"
+      },
+      "permissions": []
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "siteUrl": "https://vale-das-frutas-app.vercel.app",
+      "eas": {
+        "projectId": "1c236b2c-af9d-439e-a84d-fcd12a71d927"
+      },
+      "googleWebClientId": "982129634174-ditlme2vfreiomgef3946muci34l928a.apps.googleusercontent.com"
+    },
+    "plugins": [
+      "expo-asset",
+      "@react-native-google-signin/google-signin"
+    ],
+    "owner": "mouraafelipe94"
+  }
+}

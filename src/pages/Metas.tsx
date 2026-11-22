@@ -8,7 +8,6 @@ import { corEhClara } from '../lib/cores';
 import { guardarMetaEdicaoId, limparMetaEdicaoId } from '../lib/sessao';
 import { useFilhoAtivo } from '../lib/useFilhoAtivo';
 import { usePagina } from '../lib/usePagina';
-import { useTutorialDaTela } from '../context/TutorialContext';
 import {
   avisarMetaAtingida,
   deleteMeta,
@@ -195,7 +194,6 @@ export default function Metas() {
   const sugestoes = useSugestoesMetas(filho, metas);
   const qtdSugestoes = carregou && !sugestoes.carregando ? sugestoes.sugestoes.length : 0;
 
-  useTutorialDaTela('metas', carregou); // na primeira vez, a Alice explica esta tela
   if (!filho) return <Navigate to="/home" replace />;
 
   const filtradas = metas.filter((m) => (aba === 'atuais' ? !m.concluida : m.concluida));

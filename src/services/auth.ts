@@ -5,6 +5,7 @@ import {
   GoogleAuthProvider,
   getAdditionalUserInfo,
   signInWithPopup,
+  signInWithCredential,
   sendPasswordResetEmail,
   verifyPasswordResetCode,
   confirmPasswordReset,
@@ -24,6 +25,28 @@ import { codigoDoErro } from './erros';
 import { marcarContaNova } from './tutorial';
 
 const googleProvider = new GoogleAuthProvider();
+
+// ---------- Login com Google dentro do app Android (Expo) ----------
+// O app avisa que é ele (window.__VALE_APP__) e faz o login com a conta Google do celular.
+// Aqui o site pede o token ao app e espera a resposta em window.__valeGoogleResposta.
+interface JanelaDoApp {
+  __VALE_APP__?: boolean;
+  ReactNativeWebView?: { postMessage: (texto: string) => void };
+  __valeGoogleResposta?: (r: { idToken?: string; erro?: string }) => void;
+}
+const janela = window as unknown as JanelaDoApp;
+const noApp = () => !!janela.__VALE_APP__ && !!janela.ReactNativeWebView;
+
+function tokenGoogleDoApp(): Promise<string> {
+  return new Promise((resolve, reject) => {
+    janela.__valeGoogleResposta = (r) => {
+      janela.__valeGoogleResposta = undefined;
+      if (r.idToken) resolve(r.idToken);
+      else reject(Object.assign(new Error('Login com Google cancelado.'), { code: r.erro === 'cancelado' ? 'auth/popup-closed-by-user' : 'auth/app-google-' + (r.erro || 'falhou') }));
+    };
+    janela.ReactNativeWebView!.postMessage(JSON.stringify({ tipo: 'google-login' }));
+  });
+}
 
 /* ---------- CREATE ---------- */
 // Cria uma conta nova com email e senha
@@ -45,7 +68,10 @@ export async function loginUser(email: string, senha: string): Promise<User> {
 
 // Login (ou cadastro automático, se a conta ainda não existir) com Google
 export async function loginWithGoogle(): Promise<User> {
-  const cred = await signInWithPopup(auth, googleProvider);
+  // dentro do app Android o popup do Google é bloqueado: o app faz o login nativo e devolve o token
+  const cred = noApp()
+    ? await signInWithCredential(auth, GoogleAuthProvider.credential(await tokenGoogleDoApp()))
+    : await signInWithPopup(auth, googleProvider);
   if (getAdditionalUserInfo(cred)?.isNewUser) await marcarContaNova(cred.user.uid); // conta criada agora pelo Google
   return cred.user;
 }
@@ -122,7 +148,8 @@ export async function definirSenha(novaSenha: string): Promise<void> {
     const codigo = codigoDoErro(err);
     if (codigo === 'auth/requires-recent-login') {
       // o Firebase pede um login recente: confirma com o Google e tenta de novo
-      await reauthenticateWithPopup(user, googleProvider);
+      if (noApp()) await reauthenticateWithCredential(user, GoogleAuthProvider.credential(await tokenGoogleDoApp()));
+      else await reauthenticateWithPopup(user, googleProvider);
       await linkWithCredential(user, credencial);
     } else if (codigo === 'auth/provider-already-linked') {
       await updatePassword(user, novaSenha);
@@ -182,6 +209,9 @@ const MENSAGENS_ERRO: Record<string, string> = {
 
 export function traduzErro(codigo: string | undefined): string {
   if (codigo && MENSAGENS_ERRO[codigo]) return MENSAGENS_ERRO[codigo];
+  // erros do login com Google feito pelo app Android
+  if (codigo === 'auth/app-google-sem-play-services') return 'Este celular precisa do Google Play Services para entrar com o Google.';
+  if (codigo?.startsWith('auth/app-google-')) return 'Não foi possível entrar com o Google pelo app. Tente com e-mail e senha.';
   console.error('Código de erro do Firebase não mapeado:', codigo);
   return `Ocorreu um erro (${codigo || 'desconhecido'}). Veja o console para detalhes.`;
 }

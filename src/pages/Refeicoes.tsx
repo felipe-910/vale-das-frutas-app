@@ -9,7 +9,6 @@ import { ICONE_ALIMENTO_PADRAO, useCatalogoAlimentos } from '../lib/useCatalogoA
 import { lerRefeicaoEmEdicao, limparRefeicaoEmEdicao } from '../lib/sessao';
 import { useFilhoAtivo } from '../lib/useFilhoAtivo';
 import { usePagina } from '../lib/usePagina';
-import { useTutorialDaTela } from '../context/TutorialContext';
 import { mensagemPerdas, sincronizarMetas } from '../services/metas';
 import { addRefeicao, updateRefeicao } from '../services/refeicoes';
 import type { Alimento, AlimentoCatalogo, StatusRefeicao, TipoRefeicao } from '../types';
@@ -44,7 +43,6 @@ export default function Refeicoes() {
   const [busca, setBusca] = useState('');
   const [salvando, setSalvando] = useState(false);
 
-  useTutorialDaTela('refeicoes'); // na primeira vez, a Alice explica esta tela
   if (!filho) return <Navigate to="/home" replace />;
 
   function adicionarAlimento(item: Alimento) {
