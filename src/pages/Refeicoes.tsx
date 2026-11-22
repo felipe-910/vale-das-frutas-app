@@ -20,16 +20,6 @@ const STATUS_OPCOES: Array<{ id: StatusRefeicao; rotulo: string }> = [
   { id: 'nao_comeu', rotulo: 'Não comeu' }
 ];
 
-const LETRAS_ARCO_IRIS = 'Tipos de refeições'.split('');
-
-// Cada letra (sem contar os espaços) ganha uma das cinco cores do arco-íris, em sequência
-function letrasColoridas() {
-  let n = 0;
-  return LETRAS_ARCO_IRIS.map((letra, i) =>
-    letra === ' ' ? ' ' : <span key={i} className={`rc${(n++ % 5) + 1}`}>{letra}</span>
-  );
-}
-
 export default function Refeicoes() {
   usePagina('Registrar refeições', 'home-page', '#6fa981');
   const navigate = useNavigate();
@@ -115,9 +105,8 @@ export default function Refeicoes() {
       <BarraTopo titulo={emEdicao ? 'Editar refeição' : 'Registrar refeições'} voltarPara="/lista-refeicoes" />
 
       <div className="child-body">
-        <h2 className="sticker-line rainbow-text">
-          {letrasColoridas()}
-        </h2>
+        <h2 className="meal-form-title">Qual foi a refeição?</h2>
+        <p className="meal-form-sub">Toque em uma opção para escolher</p>
 
         <BotoesTipoRefeicao selecionados={tipo ? [tipo] : []} aoEscolher={setTipo} />
 

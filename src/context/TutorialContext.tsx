@@ -255,7 +255,7 @@ const TUTORIAIS_TELAS: Record<IdTela, Passo[]> = {
     {
       alvo: '.child-body section > .cta',
       titulo: 'Recompensa',
-      texto: 'Depois toque em Próximo para escolher a recompensa, como um passeio ou um filme em família. Ela aparece no cartão da meta para motivar a criança.',
+      texto: 'Depois toque em Próximo para escolher a recompensa, como um livro novo ou um passeio no parque. Ela aparece no cartão da meta para motivar a criança.',
     },
   ],
   configuracoes: [

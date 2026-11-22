@@ -24,15 +24,11 @@ const TIPOS_META: Array<{ id: TipoMeta; titulo: string; texto: string }> = [
 ];
 
 const RECOMPENSAS: Array<{ nome: string; cor: string; icone: string }> = [
-  { nome: 'Bombom', cor: '#f2726c', icone: 'mdi:candy' },
   { nome: 'Livro novo', cor: '#6fa981', icone: 'mdi:book-open-variant' },
   { nome: 'Adesivos', cor: '#5b5ea6', icone: 'mdi:sticker-emoji' },
   { nome: 'Brinquedos', cor: '#f4a53b', icone: 'mdi:toy-brick' },
-  { nome: 'Sorvete', cor: '#f2a6a2', icone: 'mdi:ice-cream' },
-  { nome: 'Passeio no parque', cor: '#9cd1e0', icone: 'mdi:slide' },
-  { nome: 'Filme em família', cor: '#b0699e', icone: 'mdi:movie-open' },
-  { nome: 'Tempo extra de jogo', cor: '#9bc7a0', icone: 'mdi:gamepad-variant' },
-  { nome: 'Passeio de bicicleta', cor: '#e6c199', icone: 'mdi:bike' }
+  { nome: 'Passeio no parque', cor: '#5fa8bd', icone: 'mdi:slide' },
+  { nome: 'Passeio de bicicleta', cor: '#c98f5a', icone: 'mdi:bike' }
 ];
 
 export default function AdicionarMeta() {

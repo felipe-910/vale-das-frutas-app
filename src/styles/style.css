@@ -935,28 +935,28 @@ body.home-page { background: var(--cream); }
 .perf-xp { align-self: flex-start; margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: var(--green); font-size: 12px; font-weight: 800; color: #222; }
 
 /* refeições */
-.sticker-line.rainbow-text {
-  margin: -14px auto 18px;
-  display: block;
-  width: fit-content;
-  font-size: 21px;
-  color: #222;
+.meal-form-title {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #2f6b47;
 }
-.rainbow-text .rc1 { color: #f7d55e; }
-.rainbow-text .rc2 { color: #f2726c; }
-.rainbow-text .rc3 { color: #6fa981; }
-.rainbow-text .rc4 { color: #f4a53b; }
-.rainbow-text .rc5 { color: #7e8fd6; }
+.meal-form-sub { margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--text-light); }
+/* 3 opções em cima e 2 centralizadas embaixo: cabe em qualquer largura de celular */
 .meal-types {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
-  margin: 16px 0 20px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 20px;
 }
+.meal-types .meal-type-btn { grid-column: span 2; }
+.meal-types .meal-type-btn:nth-child(4) { grid-column: 2 / span 2; }
 .meal-type-btn {
   /* cores de cada refeição: --mc texto/ícone, --mbg fundo, --mb borda */
   --mc: #f4b119; --mbg: #fed885; --mb: #f4b119;
-  aspect-ratio: 0.72 / 1;
+  min-width: 0;
+  min-height: 92px;
   border-radius: 14px;
   border: 3px solid var(--mb);
   background: var(--mbg);
@@ -966,12 +966,12 @@ body.home-page { background: var(--cream); }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  font-size: 11.5px;
+  gap: 6px;
+  font-size: 12.5px;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.15;
   cursor: pointer;
-  padding: 6px 2px;
+  padding: 8px 4px;
   text-align: center;
   position: relative;
   transition: transform .1s, box-shadow .15s;
@@ -982,9 +982,9 @@ body.home-page { background: var(--cream); }
 /* ícone de traço (máscara), pintado com a cor do texto */
 .meal-type-btn .meal-ico {
   display: block;
-  width: 48%;
-  max-width: 44px;
-  aspect-ratio: 1;
+  width: 32px;
+  height: 32px;
+  flex: none;
   background-color: currentColor;
   -webkit-mask: var(--ico) center / contain no-repeat;
   mask: var(--ico) center / contain no-repeat;
@@ -1410,13 +1410,18 @@ body.home-page { background: var(--cream); }
 .goal-complete-btn.is-done { color: #a3856f; }
 .empty-note.goals-empty { margin: 10px 0 20px; }
 
+/* 3 sugestões em cima e 2 centralizadas embaixo */
 .reward-suggestions {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
   margin: 14px 0 26px;
 }
+.reward-suggestions .reward-card { grid-column: span 2; }
+.reward-suggestions .reward-card:nth-child(4) { grid-column: 2 / span 2; }
 .reward-card {
+  min-width: 0;
+  min-height: 92px;
   aspect-ratio: 1 / 1;
   border-radius: 18px;
   border: none;
@@ -1549,8 +1554,9 @@ body.home-page { background: var(--cream); }
 .goal-xp-fill { height: 100%; background: var(--green); border-radius: 6px; transition: width .25s; }
 
 /* ================= REFEIÇÕES: COMO A CRIANÇA COMEU ================= */
-.meal-status-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
+.meal-status-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 22px; }
 .meal-status-btn {
+  min-width: 0;
   padding: 12px 4px;
   background: #fff;
   border: 1.5px solid var(--border);
