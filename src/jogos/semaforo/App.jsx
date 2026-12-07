@@ -52,23 +52,6 @@ const IMG_TAM = (LUZ_H * 1920) / 1750;
 const IMG_LEFT = LUZ_W / 2 - 0.5297 * IMG_TAM;
 const IMG_TOP = -(120 / 1920) * IMG_TAM;
 
-// Feedbacks da tela de resultado (um por rodada, sorteado). Cada um: título = primeira frase, texto = o resto.
-const FEEDBACKS = {
-  perfeito: [ // acertou tudo
-    { titulo: 'Uau!', texto: 'Você acertou todos os alimentos! Já sabe que o verde faz muito bem, o amarelo pede moderação e o vermelho não é para o dia a dia. Parabéns pelo capricho!' },
-    { titulo: 'Arrasou!', texto: 'Você conhece muito bem as cores do semáforo saudável! Escolher bem os alimentos ajuda o nosso corpo a ter energia para brincar, aprender e crescer. Continue assim!' },
-    { titulo: 'Que craque do semáforo!', texto: 'Você combinou cada alimento com a cor certa. Saber como cada um deve aparecer na nossa alimentação é uma ótima maneira de cuidar da saúde. Mandou muito bem!' },
-  ],
-  bom: [ // acertou a maior parte
-    { titulo: 'Muito bem!', texto: 'Você acertou quase tudo! Lembre-se: verde pode comer sempre, amarelo sem exagerar e vermelho não é para o dia a dia. Que tal jogar mais uma vez para acertar todos?' },
-    { titulo: 'Mandou bem!', texto: 'Você já conhece várias cores do semáforo saudável. Observe com atenção os alimentos que ficaram em dúvida e tente de novo na próxima rodada. Vamos lá?' },
-  ],
-  precisaMelhorar: [ // acertou poucos
-    { titulo: 'Bom começo!', texto: 'Montar o semáforo saudável é uma forma de aprender sobre os alimentos. Lembre-se: verde faz muito bem, amarelo pede cuidado e vermelho não é para o dia a dia. Vamos tentar mais uma vez?' },
-    { titulo: 'Não desanime!', texto: 'Cada tentativa é uma chance de aprender. Preste atenção em cada alimento e escolha a cor que combina com ele. Você consegue acertar mais na próxima rodada!' },
-  ],
-};
-
 const sortear = () => [...ALIMENTOS].sort(() => Math.random() - 0.5);
 
 function Tela({ titulo, onVoltar, tema, children }) {
@@ -173,7 +156,6 @@ function Jogo({ onSair, narrador }) {
   const [escolha, setEscolha] = useState(null);
   const [dica, setDica] = useState(false);       // demorou para responder: o cartão pisca na cor certa
   const [fim, setFim] = useState(false);
-  const [semente, setSemente] = useState(() => Math.floor(Math.random() * 6)); // sorteia qual dos feedbacks da mesma situação aparece
 
   const alimento = rodadas[indice];
   const respondido = escolha !== null;
@@ -204,14 +186,12 @@ function Jogo({ onSair, narrador }) {
     else { setIndice((i) => i + 1); setEscolha(null); }
   };
 
-  const reiniciar = () => { setRodadas(sortear()); setIndice(0); setAcertos(0); setRespostas([]); setEscolha(null); setFim(false); setSemente(Math.floor(Math.random() * 6)); };
+  const reiniciar = () => { setRodadas(sortear()); setIndice(0); setAcertos(0); setRespostas([]); setEscolha(null); setFim(false); };
 
   if (fim) {
     const perfeito = acertos === RODADAS;
     const bom = acertos / RODADAS >= 0.6;
     const estrelas = perfeito ? 3 : bom ? 2 : 1;
-    const fb = perfeito ? FEEDBACKS.perfeito : bom ? FEEDBACKS.bom : FEEDBACKS.precisaMelhorar;
-    const { titulo, texto } = fb[semente % fb.length];
     return (
       <Tela titulo="Semáforo Saudável" tema="creme">
         <div className="resCard">
@@ -223,17 +203,11 @@ function Jogo({ onSair, narrador }) {
           </div>
         </div>
         <AvisaFim jogo="semaforo" estrelas={estrelas} resumo={`${acertos} de ${RODADAS} acertos`} narrador={narrador} detalhes={{ tipo: 'semaforo', respostas }} />
-        <FeedbackPersonagem
-          narrador={narrador}
-          positivo={estrelas >= 2}
-          titulo={titulo}
-          texto={texto}
-          botao={<><Recarregar />Jogar novamente</>}
-          onBotao={reiniciar}
-          botao2={<><Casa />Voltar ao Menu</>}
-          onBotao2={onSair}
-          topo="38%"
-        />
+        {/* sem fala do personagem no fim (não tem dublagem): só os botões */}
+        <div className="fimBotoes">
+          <button className="botaoFb" onClick={reiniciar}><Recarregar />Jogar novamente</button>
+          <button className="fb-botao2" onClick={onSair}><Casa />Voltar ao Menu</button>
+        </div>
       </Tela>
     );
   }

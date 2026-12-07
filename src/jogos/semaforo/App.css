@@ -70,6 +70,8 @@ button.voltar svg{width:26px;height:26px}
 .resPill{background:#e5ecdb;border-radius:16px;padding:9px 14px;font-size:20px;font-weight:900;color:#2a6a42;text-align:center}
 .resPlacar{text-align:center;font-size:16px;font-weight:800;color:#2a6a42}
 .tela.creme .botaoFb{display:inline-flex;align-items:center;gap:10px;background:#6e9e77;border:0;border-radius:32px;padding:12px 26px;font-size:19px;font-weight:900;color:#fff;box-shadow:0 4px 0 #0002}
+.fimBotoes{position:relative;z-index:3;margin:22px auto 0;width:min(80%,320px);display:flex;flex-direction:column;gap:12px}
+.fimBotoes .botaoFb{justify-content:center}
 
 /* cenário da cidade (imagem de fundo); o carro continua andando na rua da imagem */
 .tela:not(.creme){background-size:cover;background-position:center bottom;background-repeat:no-repeat}
